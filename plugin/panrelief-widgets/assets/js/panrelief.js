@@ -6,8 +6,29 @@
 	var hasGsap = function () { return !!(window.gsap && window.ScrollTrigger); };
 	if (hasGsap()) {
 		gsap.registerPlugin(ScrollTrigger);
-		ScrollTrigger.config({ ignoreMobileResize: true });
+		/* no automatic refresh on DOMContentLoaded/load: softRefresh() runs it once the reader stops scrolling */
+		ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: 'visibilitychange,resize' });
 	}
+
+	/* ScrollTrigger.refresh() briefly scrolls the page to the top to measure, then puts it back.
+	   Run while someone is scrolling (a flick on a phone, a smooth scroll), it cancels their scroll
+	   or drops them somewhere else. So every refresh goes through here: requests collapse into one,
+	   and it waits until the page has been still for 250 ms and no finger is down. */
+	var refreshTimer = 0, lastScroll = 0, touching = false;
+	var scrolled = function () { lastScroll = Date.now(); };
+	['scroll', 'wheel', 'keydown'].forEach(function (ev) { window.addEventListener(ev, scrolled, { passive: true }); });
+	window.addEventListener('touchstart', function () { touching = true; }, { passive: true });
+	['touchend', 'touchcancel'].forEach(function (ev) { window.addEventListener(ev, function () { touching = false; lastScroll = Date.now(); }, { passive: true }); });
+	function softRefresh() {
+		if (!hasGsap()) return;
+		clearTimeout(refreshTimer);
+		refreshTimer = setTimeout(function run() {
+			if (touching || Date.now() - lastScroll < 250) { refreshTimer = setTimeout(run, 120); return; }
+			if (ScrollTrigger.sort) ScrollTrigger.sort();
+			ScrollTrigger.refresh();
+		}, 150);
+	}
+	window.addEventListener('load', softRefresh);
 
 	/* kill ScrollTriggers whose element was removed (Elementor editor re-renders) */
 	function cleanup() {
@@ -28,6 +49,32 @@
 			if (p < 1) requestAnimationFrame(step);
 		}
 		requestAnimationFrame(step);
+	}
+
+	/* Background video: picks the portrait cut on tall screens, starts loading right away
+	   (eager) or once `watch` nears the screen, and only plays while `watch` is on screen.
+	   onPlaying runs the first time frames actually show. */
+	function bgVideo(v, watch, eager, onPlaying) {
+		var land = v.getAttribute('data-src'), port = v.getAttribute('data-src-portrait');
+		if (!land) return;
+		var src = port && window.innerHeight > window.innerWidth ? port : land, loaded = false, onScreen = !!eager;
+		function play() { if (!loaded || !onScreen) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+		function load() {
+			if (loaded) return;
+			loaded = true;
+			v.muted = true; v.autoplay = true; v.preload = 'auto';
+			if (onPlaying) v.addEventListener('playing', onPlaying, { once: true });
+			v.setAttribute('src', src);
+			v.load(); play();
+		}
+		if (!('IntersectionObserver' in window)) { onScreen = true; load(); return; }
+		new IntersectionObserver(function (en) {
+			onScreen = en[0].isIntersecting;
+			if (onScreen) { load(); play(); } else if (loaded) { v.pause(); }
+		}, { rootMargin: eager ? '0px' : '300px 0px' }).observe(watch || v);
+		if (eager) load();
+		/* iOS Low Power Mode refuses autoplay until the first touch */
+		document.addEventListener('touchstart', play, { once: true, passive: true });
 	}
 
 	/* ---------------- Header & menu ---------------- */
@@ -62,27 +109,15 @@
 			down = root.querySelector('.prx-hero__down'), v = root.querySelector('video'),
 			sol = root.querySelector('.prx-sol'), h2 = q && q.querySelector('h2');
 
-		if (v) {
-			/* the video starts loading only after the rest of the page, so it never slows the site down */
-			var play = function () { if (!v.getAttribute('src')) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); };
-			var load = function () {
-				if (v.getAttribute('src') || !v.getAttribute('data-src')) return;
-				v.setAttribute('src', v.getAttribute('data-src'));
-				v.preload = 'auto'; v.autoplay = true; v.muted = true;
-				v.addEventListener('canplay', function () { vid && vid.classList.add('has-video'); play(); }, { once: true });
-				v.load(); play();
-			};
-			if (document.readyState === 'complete') setTimeout(load, 150); else window.addEventListener('load', function () { setTimeout(load, 150); });
-			setTimeout(load, 3500);
-			document.addEventListener('touchstart', play, { once: true, passive: true });
-		}
+		/* The video loads straight away: it is the first thing the zoom reveals. */
+		if (v) bgVideo(v, root, true, function () { if (vid) vid.classList.add('has-video'); });
 		if (root.classList.contains('is-static')) return;
 		if (reduce || !hasGsap() || !ring || !sol) {
 			root.classList.add('is-static');
 			return;
 		}
 
-		var speed = parseFloat(root.getAttribute('data-speed')) || 1.6;
+		var speed = parseFloat(root.getAttribute('data-speed')) || 0.9;
 		var overlap = root.getAttribute('data-overlap') === '1';
 		var typewriter = root.getAttribute('data-typewriter') === '1';
 
@@ -134,53 +169,60 @@
 			st.a = a; st.s = s;
 			apply();
 		}
+		measure();
 
-		var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-		ready.then(function () {
-			measure();
-			var CONTENT = 3.3, OVER = overlap ? 1 / speed : 0;
-			var tl = gsap.timeline({
-				defaults: { ease: 'none' },
-				scrollTrigger: {
-					trigger: stage, start: 'top top', pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 10,
-					end: function () { return '+=' + Math.round(window.innerHeight * (CONTENT * speed + (overlap ? 1 : 0))); },
-					onRefreshInit: function () { st.a = 0; st.s = 1; measure(); },
-					onUpdate: function (self) {
-						var t = self.progress * tl.duration();
-						document.documentElement.classList.toggle('prx-on-dark', t > 1.25 && t < tl.duration() - OVER * 0.08 - (overlap ? 0 : 0.02));
-					},
-					onLeave: function () { document.documentElement.classList.remove('prx-on-dark'); },
-					onLeaveBack: function () { document.documentElement.classList.remove('prx-on-dark'); }
-				}
-			});
-			if (down) tl.to(down, { autoAlpha: 0, duration: 0.1 }, 0);
-			tl.to(st, { a: 1, duration: 0.6, ease: 'power2.inOut', onUpdate: apply }, 0)
-				.to(st, { s: function () { return g.S; }, duration: 1.35, ease: 'power3.in', onUpdate: apply }, 0.65)
-				.to(pat, { scale: 1.3, duration: 1.9, ease: 'power2.in' }, 0)
-				.to(q, { autoAlpha: 0, duration: 0.05 }, 2.0)
-				.to(shade, { opacity: shadeTo, duration: 0.4 }, 1.7);
-			if (typewriter) {
-				tl.to(chars, { opacity: 1, duration: 0.02, stagger: 0.026 }, 1.78);
-			} else {
-				tl.fromTo(chars, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.14, ease: 'power2.out' }, 1.78);
-			}
-			var fl = root.querySelectorAll('.prx-fl__in');
-			if (fl.length) {
-				tl.fromTo(fl, { scale: 0, rotation: -45 }, { scale: 1, rotation: 0, duration: 0.45, stagger: { each: 0.025, from: 'random' }, ease: 'back.out(1.8)' }, 2.3);
-			}
-			tl.to({}, { duration: CONTENT - tl.duration() > 0 ? CONTENT - tl.duration() : 0.01 });
-			if (OVER) tl.to({}, { duration: OVER });
+		/* The headline and corner flowers play on a clock once the zoom reaches them, so they
+		   never stop half-typed when the reader stops scrolling. They reverse when scrolled back. */
+		var REVEAL = 1.78, shown = false;
+		var text = gsap.timeline({ paused: true });
+		if (typewriter) {
+			text.to(chars, { opacity: 1, duration: 0.01, stagger: 0.028, ease: 'none' }, 0);
+		} else {
+			text.fromTo(chars, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, ease: 'power2.out' }, 0);
+		}
+		var fl = root.querySelectorAll('.prx-fl__in');
+		if (fl.length) {
+			text.fromTo(fl, { scale: 0, rotation: -45 }, { scale: 1, rotation: 0, duration: 0.5, stagger: { each: 0.03, from: 'random' }, ease: 'back.out(1.8)' }, 0.35);
+		}
 
-			if (down) {
-				down.addEventListener('click', function () {
-					var s2 = tl.scrollTrigger;
-					window.scrollTo({ top: s2.start + (s2.end - s2.start) * 0.55, behavior: 'smooth' });
-				});
+		/* The stage is CSS-sticky inside the hero, whose full height is reserved from first paint
+		   (--prx-scene-len), so nothing here changes the page height. The timeline just follows it. */
+		var CONTENT = 3.3, OVER = overlap ? 1 / speed : 0;
+		var tl = gsap.timeline({
+			defaults: { ease: 'none' },
+			scrollTrigger: {
+				trigger: root, start: 'top top', scrub: 0.8, invalidateOnRefresh: true, refreshPriority: 10,
+				end: function () { return '+=' + Math.max(1, root.offsetHeight - stage.offsetHeight); },
+				onRefreshInit: function () { st.a = 0; st.s = 1; measure(); },
+				onUpdate: function (self) {
+					var t = self.progress * tl.duration();
+					document.documentElement.classList.toggle('prx-on-dark', t > 1.25 && t < tl.duration() - OVER * 0.08 - (overlap ? 0 : 0.02));
+					if (t >= REVEAL && !shown) { shown = true; text.play(); }
+					else if (t < REVEAL && shown) { shown = false; text.reverse(); }
+				},
+				onLeave: function () { document.documentElement.classList.remove('prx-on-dark'); },
+				onLeaveBack: function () { document.documentElement.classList.remove('prx-on-dark'); }
 			}
-			if (ScrollTrigger.sort) ScrollTrigger.sort();
-			ScrollTrigger.refresh();
-			window.addEventListener('load', function () { ScrollTrigger.refresh(); });
 		});
+		if (down) tl.to(down, { autoAlpha: 0, duration: 0.1 }, 0);
+		tl.to(st, { a: 1, duration: 0.6, ease: 'power2.inOut', onUpdate: apply }, 0)
+			.to(st, { s: function () { return g.S; }, duration: 1.35, ease: 'power3.in', onUpdate: apply }, 0.65)
+			.to(pat, { scale: 1.3, duration: 1.9, ease: 'power2.in' }, 0)
+			.to(q, { autoAlpha: 0, duration: 0.05 }, 2.0)
+			.to(shade, { opacity: shadeTo, duration: 0.4 }, 1.7);
+		tl.to({}, { duration: CONTENT - tl.duration() > 0 ? CONTENT - tl.duration() : 0.01 });
+		if (OVER) tl.to({}, { duration: OVER });
+
+		if (down) {
+			down.addEventListener('click', function () {
+				var s2 = tl.scrollTrigger;
+				scrolled();
+				window.scrollTo({ top: s2.start + (s2.end - s2.start) * 0.55, behavior: 'smooth' });
+			});
+		}
+		softRefresh();
+		/* web fonts move the "o" ring: re-measure the zoom only (no page refresh needed) */
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 	}
 
 	/* ---------------- Gap map ---------------- */
@@ -211,7 +253,8 @@
 		gsap.from(title.children, { y: 70, opacity: 0, stagger: 0.1, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: root, start: 'top 70%' } });
 		var tl = gsap.timeline({
 			scrollTrigger: {
-				trigger: stage, start: 'top top', end: '+=130%', pin: true, scrub: 0.6, anticipatePin: 1, refreshPriority: 5,
+				/* stage is CSS-sticky; its 130% scroll room is reserved in CSS from first paint */
+				trigger: root, start: 'top top', end: function () { return '+=' + Math.max(1, root.offsetHeight - stage.offsetHeight); }, scrub: 0.6, invalidateOnRefresh: true, refreshPriority: 5,
 				onUpdate: function (s) { if (s.progress > 0.42) count(); else if (s.progress < 0.3 && counted && s.direction < 0) { counted = false; nums.forEach(function (n) { n.__tok = null; n.textContent = '0'; }); } },
 				onLeaveBack: function () { counted = false; nums.forEach(function (n) { n.__tok = null; n.textContent = '0'; }); }
 			}
@@ -373,10 +416,9 @@
 					onUpdate: function (self) { if (bar) bar.style.setProperty('--p', self.progress.toFixed(4)); }
 				}
 			});
-			ST.sort(); ST.refresh();
+			softRefresh();
 			return function () { root.classList.remove('is-pinned'); tw.scrollTrigger && tw.scrollTrigger.kill(); tw.kill(); G.set(track, { clearProps: 'transform' }); };
 		});
-		window.addEventListener('load', function () { ST.refresh(); });
 	}
 
 	/* ---------------- What we've done ---------------- */
@@ -519,7 +561,7 @@
 		window.addEventListener('resize', onScroll);
 		onScroll();
 		var bgv = root.querySelector('video.prx-story__bgv');
-		if (bgv) { var p = bgv.play(); if (p && p.catch) p.catch(function () {}); }
+		if (bgv && !reduce) bgVideo(bgv, bgv.parentElement, false);
 		root.querySelectorAll('.prx-story__play').forEach(function (b) {
 			b.addEventListener('click', function () {
 				var m = document.createElement('div');
@@ -554,7 +596,7 @@
 
 	function initAll() {
 		document.querySelectorAll('[data-prx]').forEach(init);
-		if (hasGsap()) setTimeout(function () { ScrollTrigger.refresh(); }, 300);
+		softRefresh();
 	}
 
 	/* Elementor hooks (also runs inside the editor preview) */
@@ -563,7 +605,7 @@
 		['header', 'hero', 'gap', 'donate', 'footer', 'page-hero', 'split', 'cards', 'steps', 'faq', 'cta', 'contact', 'locator', 'posts', 'richtext', 'donate-form', 'gallery', 'story', 'team', 'newsletter', 'gap-map', 'donate-page', 'volunteer-page', 'impact', 'volunteer-full', 'donate-full'].forEach(function (n) {
 			elementorFrontend.hooks.addAction('frontend/element_ready/prx-' + n + '.default', function ($scope) {
 				init($scope[0]);
-				if (hasGsap()) ScrollTrigger.refresh();
+				softRefresh();
 			});
 		});
 	});

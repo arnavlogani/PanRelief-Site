@@ -1,0 +1,7 @@
+{
+  "name": "panrelief-site-tests",
+  "private": true,
+  "description": "Browser checks for the homepage scroll scenes and video",
+  "scripts": { "test": "node hero.test.js" },
+  "dependencies": { "puppeteer-core": "^23" }
+}

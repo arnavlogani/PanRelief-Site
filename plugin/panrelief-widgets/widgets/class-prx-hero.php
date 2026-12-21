@@ -48,7 +48,7 @@ class PRX_Hero_Widget extends PRX_Base_Widget {
 			'label'       => 'Video URL',
 			'type'        => Controls_Manager::TEXT,
 			'default'     => '',
-			'description' => 'Tip: upload the video to this site’s Media Library (720p, under ~8 MB loads fastest) and paste its URL here, or switch the source to Media Library. Empty = uses the PanRelief video from this site’s uploads.',
+			'description' => 'Empty = the PanRelief video that ships with the plugin (720p, plus a lighter portrait cut for phones). To use another video, upload it to the Media Library (720p, under ~8 MB) and paste its URL here.',
 			'label_block' => true,
 			'dynamic'     => array( 'active' => true ),
 			'condition'   => array( 'video_src' => 'url' ),
@@ -59,10 +59,17 @@ class PRX_Hero_Widget extends PRX_Base_Widget {
 			'media_types' => array( 'video' ),
 			'condition'   => array( 'video_src' => 'media' ),
 		) );
+		$this->add_control( 'video_mobile', array(
+			'label'       => 'Phone video URL (portrait, optional)',
+			'type'        => Controls_Manager::TEXT,
+			'default'     => '',
+			'description' => 'Only for a custom video above. A 9:16 cut, about 540×960, used on portrait screens.',
+			'label_block' => true,
+		) );
 		$this->add_control( 'poster', array(
 			'label'       => 'Poster image (shown while video loads)',
 			'type'        => Controls_Manager::MEDIA,
-			'description' => 'Optional.',
+			'description' => 'Optional. Best as the video’s first frame, so the switch to video is invisible.',
 		) );
 		$this->end_controls_section();
 
@@ -79,7 +86,7 @@ class PRX_Hero_Widget extends PRX_Base_Widget {
 			'label'       => 'Scroll length',
 			'type'        => Controls_Manager::SLIDER,
 			'range'       => array( 'px' => array( 'min' => 0.8, 'max' => 3, 'step' => 0.1 ) ),
-			'default'     => array( 'size' => 1.6 ),
+			'default'     => array( 'size' => 0.9 ),
 			'description' => 'Higher = the zoom needs more scrolling (slower).',
 		) );
 		$this->add_control( 'overlap', array(
@@ -183,13 +190,19 @@ class PRX_Hero_Widget extends PRX_Base_Widget {
 
 	protected function render() {
 		$s       = $this->get_settings_for_display();
-		$video   = prx_local_video( 'media' === $s['video_src'] ? prx_media_url( $s['video_media'] ) : $s['video_url'] );
-		$poster  = prx_media_url( $s['poster'], PRX_URL . 'assets/photos/full/p01.jpg' );
-		$speed   = isset( $s['speed']['size'] ) ? (float) $s['speed']['size'] : 1.6;
+		$chosen  = 'media' === $s['video_src'] ? prx_media_url( $s['video_media'] ) : $s['video_url'];
+		$web     = prx_web_video( $chosen );
+		$video   = $web ? $web['land'] : prx_local_video( $chosen );
+		$video_p = $web ? $web['port'] : trim( (string) ( $s['video_mobile'] ?? '' ) );
+		$poster  = prx_media_url( $s['poster'], $web ? $web['poster'] : PRX_URL . 'assets/photos/full/p01.jpg' );
+		$speed   = isset( $s['speed']['size'] ) ? (float) $s['speed']['size'] : 0.9;
+		$overlap = 'yes' === $s['overlap'];
 		$editing = class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->editor && \Elementor\Plugin::$instance->editor->is_edit_mode();
 		$classes = 'prx prx-hero' . ( $editing ? ' is-static is-editor' : '' );
+		// Scroll length in screens, reserved in CSS from first paint (must match CONTENT in panrelief.js).
+		$len = round( 3.3 * $speed + ( $overlap ? 1 : 0 ), 3 );
 		?>
-		<section class="<?php echo esc_attr( $classes ); ?>" data-prx="hero" data-speed="<?php echo esc_attr( $speed ); ?>" data-overlap="<?php echo 'yes' === $s['overlap'] ? '1' : '0'; ?>" data-typewriter="<?php echo 'yes' === $s['typewriter'] ? '1' : '0'; ?>">
+		<section class="<?php echo esc_attr( $classes ); ?>" data-prx="hero" data-speed="<?php echo esc_attr( $speed ); ?>" data-overlap="<?php echo $overlap ? '1' : '0'; ?>" data-typewriter="<?php echo 'yes' === $s['typewriter'] ? '1' : '0'; ?>" style="--prx-scene-len:<?php echo esc_attr( $len ); ?>">
 			<div class="prx-hero__stage">
 				<?php
 				$bg = 'image' === $s['bg_type'] ? prx_media_url( $s['bg_image'], PRX_URL . 'assets/img/hero-bg.jpg' ) : '';
@@ -203,7 +216,7 @@ class PRX_Hero_Widget extends PRX_Base_Widget {
 				?>
 				<div class="prx-hero__vid" aria-hidden="true">
 					<?php if ( $video ) : ?>
-						<video data-src="<?php echo esc_url( $video ); ?>"<?php echo $poster ? ' poster="' . esc_url( $poster ) . '"' : ''; ?> muted loop playsinline preload="none"></video>
+						<video data-src="<?php echo esc_url( $video ); ?>"<?php echo $video_p ? ' data-src-portrait="' . esc_url( $video_p ) . '"' : ''; ?><?php echo $poster ? ' poster="' . esc_url( $poster ) . '"' : ''; ?> muted loop playsinline preload="none"></video>
 					<?php elseif ( $poster ) : ?>
 						<img src="<?php echo esc_url( $poster ); ?>" alt="<?php esc_attr_e( 'PanRelief volunteers packing food', 'panrelief-widgets' ); ?>">
 					<?php endif; ?>

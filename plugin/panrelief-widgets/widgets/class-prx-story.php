@@ -100,8 +100,14 @@ class PRX_Story_Widget extends PRX_Base_Widget {
 			<?php endif; ?>
 
 			<div class="prx-story__hero">
-				<?php $bgv = '' !== trim( (string) $s['bg_video'] ) ? prx_local_video( $s['bg_video'] ) : ''; if ( '' !== $bgv ) : ?>
-					<video class="prx-story__bgv" src="<?php echo esc_url( $bgv ); ?>" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+				<?php
+				$bgv_set = trim( (string) $s['bg_video'] );
+				$bgv_web = '' !== $bgv_set ? prx_web_video( $bgv_set ) : null;
+				$bgv     = $bgv_web ? $bgv_web['land'] : ( '' !== $bgv_set ? prx_local_video( $bgv_set ) : '' );
+				if ( '' !== $bgv ) :
+					/* loaded by panrelief.js only when the section is near the screen */
+					?>
+					<video class="prx-story__bgv" data-src="<?php echo esc_url( $bgv ); ?>"<?php echo $bgv_web ? ' data-src-portrait="' . esc_url( $bgv_web['port'] ) . '" poster="' . esc_url( $bgv_web['poster'] ) . '"' : ''; ?> muted loop playsinline preload="none" aria-hidden="true"></video>
 				<?php else : /* no video on this site yet: slow moving photo background instead */ ?>
 					<div class="prx-story__bgv prx-story__bgs" aria-hidden="true">
 						<?php for ( $i = 1; $i <= 6; $i++ ) : ?>

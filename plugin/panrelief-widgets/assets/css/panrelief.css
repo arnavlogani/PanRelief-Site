@@ -858,3 +858,17 @@ html.prx-on-dark .prx.prx-header::before{background:rgba(46,33,24,.92);box-shado
 }
 /* browsers without backdrop blur: a plain cream panel */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.prx .prx-gap__content::before{background:rgba(255,248,226,.9)}}
+
+/* ---------------- Scroll scenes ----------------
+   The hero and the gap-map intro play while their stage stays stuck to the screen. Their full
+   scroll height is reserved here, before any script runs, so the page never grows under a reader
+   who scrolls (or reloads) early. --prx-scene-len comes from the hero widget (screens of scroll).
+   Heights, not padding: a sticky stage can only travel inside its parent's content box.
+   The 560px / 760px floors match each stage's min-height.
+   No JS (html lacks .prx-js), reduced motion, or .is-static: normal height, final state. */
+@media (prefers-reduced-motion: no-preference) {
+	html.prx-js .prx.prx-hero:not(.is-static) { height: calc(max(100vh, 560px) + 100vh * var(--prx-scene-len, 0)); height: calc(max(100svh, 560px) + 100svh * var(--prx-scene-len, 0)); }
+	html.prx-js .prx.prx-hero:not(.is-static) .prx-hero__stage { position: sticky; top: 0; }
+	html.prx-js .prx.prx-gap:not(.is-static) { height: calc(max(100vh, 760px) + 130vh); height: calc(max(100svh, 760px) + 130svh); }
+	html.prx-js .prx.prx-gap:not(.is-static) .prx-gap__stage { position: sticky; top: 0; }
+}

@@ -103,6 +103,12 @@ add_filter( 'body_class', function ( $c ) {
 	return $c;
 } );
 
+// Flag JS support before first paint, so scroll scenes can reserve their full height up
+// front (see "Scroll scenes" in panrelief.css) and the page never grows under the reader.
+add_action( 'wp_head', function () {
+	echo "<script>document.documentElement.classList.add('prx-js')</script>\n";
+}, 1 );
+
 // Hide the theme's own header/footer when ours is active, and make room for the fixed header.
 add_action( 'wp_head', function () {
 	if ( ! prx_global_enabled() || prx_skip_global() ) {

@@ -142,6 +142,26 @@ function prx_icon_choices() {
 }
 
 /**
+ * The PanRelief video, sized for the web. Used when a widget is left on the default
+ * video (empty, or the original 39 MB "panrelief_best_of" master), so the light files
+ * ship with the plugin and need no Media Library setup.
+ *
+ * @param string $url The URL set in the widget ('' = default).
+ * @return array{land:string,port:string,poster:string}|null Null when a different video was chosen.
+ */
+function prx_web_video( $url ) {
+	$url = trim( (string) $url );
+	if ( '' !== $url && false === strpos( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ), 'panrelief_best_of' ) ) {
+		return null;
+	}
+	return array(
+		'land'   => PRX_URL . 'assets/video/hero-720.mp4',
+		'port'   => PRX_URL . 'assets/video/hero-portrait.mp4',
+		'poster' => PRX_URL . 'assets/video/hero-poster.jpg',
+	);
+}
+
+/**
  * Hero video: always load it from THIS site. Links to another install (e.g. the old /panrelief/ copy)
  * hang or fail, so they are mapped to the same file in this site's Media Library / uploads folder.
  */
