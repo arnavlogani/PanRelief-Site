@@ -1,0 +1,20 @@
+# Never commit site data or secrets
+wp-config.php
+*.sql
+*.sql.gz
+*.wpress
+*.tar.gz
+.env
+
+# Generated media (uploaded to the WP Media Library, not shipped in git)
+brand/out/
+media/
+
+# Local test site and tooling
+local/site/
+tools/test/node_modules/
+tools/test/out/
+
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

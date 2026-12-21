@@ -1,0 +1,246 @@
+<!-- ============ GAP MAP · page body (sits between the site header and the site CTA/footer) ============ -->
+
+<!-- ============ Explorer ============ -->
+<section class="prx gm gm-explore" id="explore" aria-labelledby="gm-explore-h">
+	<div class="gm-explore__bg" aria-hidden="true">
+		<div class="prx-phero__petals is-anim">{{PETALS}}</div>
+	</div>
+	<div class="prx-hero__flowers gm-explore__flowers" aria-hidden="true">{{FLOWERS_BL}}{{FLOWERS_BR}}</div>
+	<div class="prx-wrap gm-explore__wrap">
+		<header class="gm-explore__head" data-rv>
+			<div>
+				<p class="prx-eyebrow">The need map</p>
+				<h2 class="prx-h" id="gm-explore-h">Every ZIP code, <em>ranked by need</em></h2>
+			</div>
+			<div class="gm-explore__lede">
+				<p>The darker the shade, the more neighbors are going without.</p>
+				<ul class="gm-hints">
+					<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14 9 9z"/><path d="M7.2 2.2 8 5.1M5.1 8 2.2 7.2M14 4.1 12 6.2M6.2 12l-2.1 2"/></svg><span>Tap any area</span></li>
+					<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Search your ZIP</span></li>
+					<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>See how it scored</span></li>
+				</ul>
+			</div>
+		</header>
+		<div class="gm-explore__grid">
+			<!-- Controls -->
+			<div class="gm-toolbar" aria-label="Map controls" role="group" data-rv>
+				<div class="gm-toolbar__search">
+					<label class="screen-reader-text" for="gm-search">Find a ZIP code</label>
+					<form class="prx-search prx-search--dark gm-search" id="gm-search-form" role="search">
+						<input id="gm-search" type="text" autocomplete="off" placeholder="Find a ZIP or town" list="gm-zips" aria-describedby="gm-search-msg">
+						<datalist id="gm-zips"></datalist>
+						<button type="submit" aria-label="Show this ZIP code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+					</form>
+					<p class="gm-help" id="gm-search-msg" aria-live="polite"></p>
+				</div>
+				<div class="gm-toolbar__filter">
+					<p class="screen-reader-text" id="gm-filter-lbl">Show need class</p>
+					<ul class="gm-classes" aria-labelledby="gm-filter-lbl"></ul>
+					<label class="gm-switch">
+						<input type="checkbox" id="gm-confident">
+						<span class="gm-switch__ui" aria-hidden="true"></span>
+						<span>Hide low confidence</span>
+					</label>
+				</div>
+			</div>
+
+			<!-- Map -->
+			<div class="gm-mapcard" data-rv style="--d:.08s">
+				<div class="gm-mapcard__in">
+					<div class="gm-map" id="gm-map" tabindex="0" role="application" aria-roledescription="map" aria-label="Long Island need map. Use the arrow keys to move between ZIP code areas." aria-describedby="gm-map-live">
+						<svg class="gm-svg" id="gm-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<defs>
+								<pattern id="gm-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F4ECD8"/><line x1="0" y1="0" x2="0" y2="6" stroke="#D8C9A8" stroke-width="2"/></pattern>
+							</defs>
+							<g class="gm-water-lbl">
+								<text x="420" y="70">Long Island Sound</text>
+								<text x="560" y="420">Atlantic Ocean</text>
+							</g>
+							<g id="gm-zones"></g>
+							<g id="gm-flags"></g>
+							<g id="gm-sel"></g>
+						</svg>
+						<div class="gm-tip" id="gm-tip" hidden></div>
+					</div>
+					<div class="gm-zoom" role="group" aria-label="Zoom">
+						<button type="button" data-zoom="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+						<button type="button" data-zoom="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+						<button type="button" data-zoom="reset" aria-label="Show all of Long Island"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+					</div>
+					<div class="gm-legend">
+						<div class="gm-legend__ramp">
+							<span>Lowest need</span>
+							<ol aria-label="Need classes 1 to 5"><li class="q1"></li><li class="q2"></li><li class="q3"></li><li class="q4"></li><li class="q5"></li></ol>
+							<span>Highest need</span>
+						</div>
+						<div class="gm-legend__keys">
+							<span><i class="gm-flagkey" aria-hidden="true">!</i>Low confidence</span>
+							<span><i class="gm-hatchkey" aria-hidden="true"></i>Insufficient data</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<p class="screen-reader-text" id="gm-map-live" aria-live="polite"></p>
+
+		<!-- ZIP story card (the digestible version; full breakdown lives in the next section) -->
+		<article class="gm-story gm-story--one" id="gm-story" aria-live="polite" data-rv>
+			<div class="gm-story__top">
+				<h3 class="gm-story__zip"><span data-s="zip">11901</span> <span class="gm-story__place" data-s="place">Riverhead</span></h3>
+				<div class="gm-story__tags"><p class="gm-pill" data-s="pill">5 · Highest need</p><p class="gm-trust" data-s="trust">Reliable data</p></div>
+			</div>
+			<p class="gm-story__line" data-s="line"></p>
+			<div class="gm-people" data-s="people" role="img"></div>
+			<div class="gm-story__foot">
+				<div class="gm-rank">
+					<p class="gm-rank__txt" data-s="rank"></p>
+					<div class="gm-rank__bar"><i data-s="rankdot"></i></div>
+					<p class="gm-rank__ends"><span>Lowest need</span><span>Highest need</span></p>
+				</div>
+				<a class="gm-more" href="#breakdown" data-gm-open-bd>See the full breakdown <span aria-hidden="true">→</span></a>
+			</div>
+		</article>
+	</div>
+</section>
+
+<!-- ============ Full breakdown (moved out of the map section) ============ -->
+<section class="prx prx-sec prx-sec--white gm gm-breakdown" id="breakdown" aria-labelledby="gm-bd-h">
+	<div class="gm-bd-dark" aria-hidden="true"><div class="prx-sec__pattern"></div></div>
+	<div class="prx-wrap">
+		<div class="prx-head gm-breakdown__head" data-rv>
+			<p class="prx-eyebrow">The full breakdown</p>
+			<h2 class="prx-h" id="gm-bd-h">Everything behind <em><span data-f="zip">11901</span> · <span data-f="place">Riverhead</span></em></h2>
+			<p class="prx-intro">Every number behind this area’s score, and how we know it’s solid. Pick another area on the map and this updates.</p>
+			<button class="prx-btn prx-btn--dark gm-bd-toggle" type="button" aria-expanded="false" aria-controls="gm-bd-panel"><span>Show the full breakdown</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+		</div>
+		<div class="gm-bd-panel" id="gm-bd-panel"><div class="gm-bd-panel__in" inert>
+		<article class="gm-profile gm-bd" id="gm-profile">
+			<!-- 1 · the headline numbers -->
+			<ul class="gm-bd__stats">
+				<li><span class="gm-bd__ic" data-f="ic-people"></span><b data-f="n">–</b><span>adults facing food insecurity</span></li>
+				<li><span class="gm-bd__ic" data-f="ic-rate"></span><b data-f="rate">–</b><span>of adults · Long Island average <em data-f="rate-avg">–</em></span></li>
+				<li><span class="gm-bd__ic" data-f="ic-rank"></span><b data-f="rank">–</b><span data-f="rank-sub">of ranked areas for need</span></li>
+				<li class="gm-bd__class"><span class="gm-bd__ic" data-f="ic-class"></span><p class="gm-pill" data-f="pill">–</p><span data-f="conf-sub">Normal confidence</span></li>
+			</ul>
+
+			<!-- 2 · seven census signals -->
+			<section class="gm-bd__block" aria-labelledby="gm-bd-sig">
+				<div class="gm-bd__bhead">
+					<div class="gm-bd__mix">
+						<svg class="gm-mini-donut" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#D14D7E" stroke-width="8" stroke-dasharray="60 40" stroke-dashoffset="25"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="#A9CBEF" stroke-width="8" stroke-dasharray="40 60" stroke-dashoffset="-35"/></svg>
+						<div>
+							<h3 id="gm-bd-sig">One score, two kinds of evidence</h3>
+							<p class="gm-bd__mixkey"><span><i style="background:#D14D7E"></i>60% survey</span><span><i style="background:#A9CBEF"></i>40% Census</span></p>
+						</div>
+					</div>
+					<p>The survey estimates how many adults go without food. Seven Census signals, below, help explain why. Blending the two means no single noisy number decides where food goes.</p>
+				</div>
+				<ul class="gm-sig" data-f="signals"></ul>
+			</section>
+
+			<!-- 3 · data checks -->
+			<section class="gm-bd__block" aria-labelledby="gm-bd-chk">
+				<div class="gm-bd__bhead">
+					<h3 id="gm-bd-chk">Before we trusted it <span class="gm-bd__passed" data-f="passed">4 of 4 checks passed</span></h3>
+					<p><b>When the data is thin, we say so.</b> An area that fails a check stays on the map, flagged as low confidence. 20 of 175 areas carry that flag. <button type="button" class="gm-linkbtn" data-gm-pick="11717">See Brentwood, one of them</button></p>
+				</div>
+				<ul class="gm-chk" data-f="checks"></ul>
+			</section>
+
+			<!-- 4 · where it falls -->
+			<section class="gm-bd__block gm-bd__dist" aria-labelledby="gm-bd-dist">
+				<div class="gm-bd__bhead">
+					<h3 id="gm-bd-dist">Where it falls among every area</h3>
+					<p>Each line is one ZIP code. We rank them all by score and split them into five equal groups.</p>
+				</div>
+				<div class="gm-strip" data-f="strip"><span class="gm-strip__me"><b data-f="strip-lbl"></b></span></div>
+				<p class="gm-axis"><span>Lowest need</span><span data-f="score">score –</span><span>Highest need</span></p>
+			</section>
+		</article>
+		</div></div>
+	</div>
+</section>
+
+<!-- ============ Donor tool (illustrative demo: only distance is interactive) ============ -->
+<section class="prx prx-sec prx-sec--sun gm gm-donor" id="give" aria-labelledby="gm-donor-h">
+	<div class="prx-sec__pattern" aria-hidden="true"></div>
+	<div class="prx-wrap">
+		<div class="prx-head is-center" data-rv>
+			<p class="prx-eyebrow">For donors</p>
+			<h2 class="prx-h" id="gm-donor-h">Where should <em>my food</em> go?</h2>
+			<p class="prx-intro">Tell us where you are, how far you’ll drive and what you have. We point you to the pantry nearby that needs it most.</p>
+		</div>
+
+		<div class="gm-trip" data-rv style="--d:.08s">
+			<div class="gm-trip__map">
+				<svg class="gm-svg" id="gm-svg2" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of pantries around an example home in Muttontown"></svg>
+				<p class="gm-reco" id="gm-reco" aria-live="polite"></p>
+			</div>
+
+			<div class="gm-ticket">
+				<p class="gm-ticket__tag">Example trip</p>
+				<div class="gm-ticket__row">
+					<span class="gm-ticket__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+					<div><small>Starting from</small><b>2216 Route 106, Muttontown</b></div>
+				</div>
+				<div class="gm-ticket__row">
+					<span class="gm-ticket__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+					<div><small>Bringing</small>
+						<ul class="gm-items">
+							<li><svg class="gm-item" viewBox="0 0 48 56" aria-hidden="true"><ellipse cx="24" cy="10" rx="16" ry="5" fill="#E9DCC0"/><path d="M8 10v36c0 2.8 7.2 5 16 5s16-2.2 16-5V10c0 2.8-7.2 5-16 5S8 12.8 8 10z" fill="#D14D7E"/><path d="M8 21c0 2.8 7.2 5 16 5s16-2.2 16-5v14c0 2.8-7.2 5-16 5S8 37.8 8 35z" fill="#FFF7DA"/><text x="24" y="35" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="8.5" fill="#B8406C">SOUP</text><ellipse cx="24" cy="10" rx="16" ry="5" fill="none" stroke="#3A2B1F" stroke-width="1.6"/><path d="M8 10v36c0 2.8 7.2 5 16 5s16-2.2 16-5V10" fill="none" stroke="#3A2B1F" stroke-width="1.6"/></svg><span><b>12</b> cans of soup</span></li>
+							<li><svg class="gm-item" viewBox="0 0 48 56" aria-hidden="true"><path d="M10 6h28v46H10z" fill="#F3D36B" stroke="#3A2B1F" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 6l5-3h28l-5 3z" fill="#E7C14F" stroke="#3A2B1F" stroke-width="1.6" stroke-linejoin="round"/><path d="M38 6l5-3v46l-5 3z" fill="#E1B843" stroke="#3A2B1F" stroke-width="1.6" stroke-linejoin="round"/><rect x="15" y="20" width="18" height="20" rx="3" fill="#FFF7DA" stroke="#3A2B1F" stroke-width="1.4"/><path d="M18 26c2 1.5 4 1.5 6 0s4-1.5 6 0M18 31c2 1.5 4 1.5 6 0s4-1.5 6 0M18 36c2 1.5 4 1.5 6 0s4-1.5 6 0" fill="none" stroke="#E1B843" stroke-width="1.6" stroke-linecap="round"/><text x="24" y="15" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="7" fill="#3A2B1F">PASTA</text></svg><span><b>8</b> boxes of pasta</span></li>
+						</ul>
+					</div>
+				</div>
+				<div class="gm-ticket__row gm-ticket__row--miles">
+					<span class="gm-ticket__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M5 11h14"/></svg></span>
+					<div>
+						<label for="gm-miles"><small>Willing to drive</small><output for="gm-miles" id="gm-miles-out">8 mi</output></label>
+						<input id="gm-miles" type="range" min="1" max="10" step="1" value="8" aria-valuetext="8 miles">
+						<p class="gm-ticket__hint">Drag to change the distance</p>
+					</div>
+				</div>
+				<p class="gm-ticket__keys"><span><i class="gm-dotkey" aria-hidden="true"></i>Pantry</span><span><i class="gm-starkey" aria-hidden="true"></i>Best match</span><span><i class="gm-ringkey" aria-hidden="true"></i>Your range</span></p>
+			</div>
+		</div>
+		<p class="gm-note">An illustration of the donor tool. Pantry dots are placeholders; the live app maps all 412 Long Island pantries.</p>
+	</div>
+</section>
+
+<!-- ============ How it was built ============ -->
+<section class="prx prx-sec prx-sec--white gm gm-built" id="built" aria-labelledby="gm-built-h">
+	<div class="prx-wrap">
+		<div class="gm-built__head">
+			<div class="prx-head" data-rv>
+				<p class="prx-eyebrow">Under the hood</p>
+				<h2 class="prx-h" id="gm-built-h">How it was <em>built</em></h2>
+				<p class="prx-intro">Public data only, nothing below ZIP code level and no household data. Built end to end on Palantir Foundry.</p>
+			</div>
+			<a class="prx-btn prx-btn--dark gm-gh" href="https://github.com/arnavlogani/gap-map" target="_blank" rel="noopener" data-rv><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>Methodology &amp; code</span></a>
+		</div>
+
+		<div class="gm-collage">
+			<figure class="gm-col__card is-big" data-rv style="--d:0s">
+				<div class="gm-col__img"><img src="assets/img/need-map.png" alt="The Foundry Workshop need map, with every Long Island ZIP code shaded by need class and filters on the left" loading="lazy" width="2000" height="1158"></div>
+				<figcaption><span class="gm-col__tag">Workshop</span>The need map our team uses</figcaption>
+			</figure>
+			<figure class="gm-col__card" data-rv style="--d:.06s">
+				<div class="gm-col__img"><img src="assets/img/data-view-charts.png" alt="Data view charts for ZIP 11901: score components, the need score distribution and two scatter plots" loading="lazy" width="2000" height="1160"></div>
+				<figcaption><span class="gm-col__tag">Data view</span>Every ZIP code, charted</figcaption>
+			</figure>
+			<figure class="gm-col__card" data-rv style="--d:.12s">
+				<div class="gm-col__img"><img src="assets/img/04-foundry-pipeline.jpg" alt="Foundry Pipeline Builder graph joining ZIP polygons, need scores, sensitivity and adult counts" loading="lazy" width="2000" height="1155"></div>
+				<figcaption><span class="gm-col__tag">Pipeline Builder</span>Cleaning and joining every source</figcaption>
+			</figure>
+			<figure class="gm-col__card" data-rv style="--d:.18s">
+				<div class="gm-col__img"><img src="assets/img/ontology-zcta.png" alt="The ZCTA object type in the Foundry Ontology: 175 objects, one per ZIP code area" loading="lazy" width="2000" height="916"></div>
+				<figcaption><span class="gm-col__tag">Ontology</span>175 ZIP code objects</figcaption>
+			</figure>
+		</div>
+
+		<ul class="gm-stack" aria-label="Built with">
+			<li>Palantir Foundry</li><li>Pipeline Builder</li><li>Ontology</li><li>Workshop</li><li>AIP</li><li>Python</li><li>pandas</li><li>geopandas</li>
+		</ul>
+	</div>
+</section>
