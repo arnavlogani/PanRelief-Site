@@ -18,3 +18,4 @@ tools/test/out/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+local/wpfm-private-backups/
