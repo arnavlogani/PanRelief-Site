@@ -32,7 +32,7 @@ Always bump `PRX_VERSION` in `panrelief-widgets.php` (both lines), so browsers f
 ### 1.6.6 files
 
 - `panrelief-widgets.php`
-- `includes/helpers.php`, `includes/site.php`
+- `includes/helpers.php`, `includes/site.php` (also drops the tagline from tab titles)
 - `widgets/class-prx-hero.php`, `widgets/class-prx-story.php`
 - `assets/js/panrelief.js`, `assets/css/panrelief.css`
 - new folder `assets/video/` (`hero-720.mp4`, `hero-portrait.mp4`, `hero-poster.jpg`)

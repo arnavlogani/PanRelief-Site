@@ -103,6 +103,13 @@ add_filter( 'body_class', function ( $c ) {
 	return $c;
 } );
 
+// Browser tab titles: never add the tagline, so the homepage tab is just "PanRelief"
+// (inner pages stay "Donate – PanRelief").
+add_filter( 'document_title_parts', function ( $parts ) {
+	unset( $parts['tagline'] );
+	return $parts;
+} );
+
 // Flag JS support before first paint, so scroll scenes can reserve their full height up
 // front (see "Scroll scenes" in panrelief.css) and the page never grows under the reader.
 add_action( 'wp_head', function () {
