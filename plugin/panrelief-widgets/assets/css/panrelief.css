@@ -872,3 +872,12 @@ html.prx-on-dark .prx.prx-header::before{background:rgba(46,33,24,.92);box-shado
 	html.prx-js .prx.prx-gap:not(.is-static) { height: calc(max(100vh, 760px) + 130vh); height: calc(max(100svh, 760px) + 130svh); }
 	html.prx-js .prx.prx-gap:not(.is-static) .prx-gap__stage { position: sticky; top: 0; }
 }
+/* Menu: Learn more, Gap Map and Contact us side by side */
+.prx .prx-menu__foot .prx-menu__btns{display:flex;flex-wrap:nowrap;gap:10px;grid-column:1/-1}
+.prx .prx-menu__btns .prx-btn{white-space:nowrap;padding:14px 18px 15px}
+@media (max-width:767px){
+.prx .prx-menu__btns{gap:6px;width:100%}
+.prx .prx-menu__btns .prx-btn{flex:1 1 auto;justify-content:center;min-width:0;padding:11px clamp(7px,2.2vw,12px) 12px;font-size:clamp(12px,3.35vw,14px);gap:5px}
+.prx .prx-menu__btns .prx-btn svg{width:14px;height:14px;flex:none}
+}
+@media (max-width:339px){.prx .prx-menu__foot .prx-menu__btns{flex-wrap:wrap}}

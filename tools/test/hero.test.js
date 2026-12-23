@@ -48,7 +48,7 @@ const state = () => {
 		hasVideo: !!document.querySelector('.prx-hero__vid.has-video'),
 		src: v ? (v.currentSrc || v.getAttribute('src') || '').split('/').pop() : '',
 		// where each section starts, for the ones that start above the bottom of the screen
-		tops: [...document.querySelectorAll('[data-prx]')].map((e) => Math.round(e.getBoundingClientRect().top + scrollY)).filter((t) => t < scrollY + innerHeight),
+		tops: [...document.querySelectorAll('[data-prx]')].filter((e) => !['fixed', 'sticky'].includes(getComputedStyle(e).position)).map((e) => Math.round(e.getBoundingClientRect().top + scrollY)).filter((t) => t < scrollY + innerHeight),
 	};
 };
 
@@ -81,6 +81,7 @@ async function caseEarlyScroll(browser, device, px) {
 	const h0 = (await page.evaluate(state)).H;
 	await sleep(250);
 	await scrollBy(page, px);
+	await sleep(400); // let the last wheel tick land before the first sample
 	const s1 = await page.evaluate(state);
 	await sleep(7000); // fonts, GSAP, window load, video all settle
 	const s2 = await page.evaluate(state);
@@ -88,7 +89,7 @@ async function caseEarlyScroll(browser, device, px) {
 	console.log(`${device}, 4 Mbps, scroll ${px}px within 0.3 s of the page appearing`);
 	const moved = s1.tops.filter((t, i) => s2.tops[i] !== t);
 	check('nothing above or on screen moves (no layout jump)', s2.H >= h0 - 60 && moved.length === 0, moved.length ? `sections moved: ${moved.join(', ')}` : `height ${h0} → ${s2.H}`);
-	check('scroll position never jumps', Math.abs(s2.y - s1.y) <= 4, `${s1.y} → ${s2.y}`);
+	check('scroll position never jumps', Math.abs(s2.y - s1.y) <= 4 && Math.abs(s2.y - px) <= 4, `scrolled ${px}: ${s1.y} → ${s2.y}`);
 	check('headline is complete or hidden, never half-typed', !s2.headlineOnScreen || s2.shown === 0 || s2.shown === s2.chars, `${s2.shown}/${s2.chars} letters`);
 	await page.ctx.close();
 	return Date.now() - t0;

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PanRelief Widgets for Elementor
  * Description:       Complete PanRelief website for Elementor: editable widgets, all pages (created & linked automatically), global header & footer, contact form and donation picker. See Settings > PanRelief.
- * Version:           1.6.6
+ * Version:           1.6.7
  * Author:            DeveloperOnTime
  * Text Domain:       panrelief-widgets
  * Requires at least: 6.0
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PRX_VERSION', '1.6.6' );
+define( 'PRX_VERSION', '1.6.7' );
 define( 'PRX_FILE', __FILE__ );
 define( 'PRX_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PRX_URL', plugin_dir_url( __FILE__ ) );

@@ -28,6 +28,7 @@ Always bump `PRX_VERSION` in `panrelief-widgets.php` (both lines), so browsers f
 |---|---|---|
 | 1.6.5 | `68217e3` | Baseline (what the web-dev built) |
 | 1.6.6 | see git log | Hero: no layout jump, headline never half-typed, 7 MB / 3 MB videos, shorter scroll |
+| 1.6.7 | see git log | Web-dev: menu buttons (Learn more, Gap Map, Contact us) side by side. Pulled from live. |
 
 ### 1.6.6 files
 
